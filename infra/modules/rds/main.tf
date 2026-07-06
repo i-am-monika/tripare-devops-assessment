@@ -37,8 +37,8 @@ resource "aws_db_instance" "this" {
   backup_window           = "03:00-04:00"
   maintenance_window      = "mon:04:30-mon:05:30"
 
-  deletion_protection      = var.deletion_protection
-  skip_final_snapshot      = !var.deletion_protection
+  deletion_protection       = var.deletion_protection
+  skip_final_snapshot       = !var.deletion_protection
   final_snapshot_identifier = var.deletion_protection ? "${var.name_prefix}-db-final-snapshot" : null
 
   tags = merge(var.tags, { Name = "${var.name_prefix}-db" })

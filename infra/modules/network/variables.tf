@@ -44,3 +44,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "availability_zones" {
+  description = "AZs to spread subnets across"
+  type        = list(string)
+  default     = ["ap-south-1a", "ap-south-1b"]
+}

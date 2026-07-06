@@ -20,7 +20,10 @@ terraform {
 }
 
 provider "aws" {
-  region = var.aws_region
+  region                      = var.aws_region
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
 }
 
 locals {
@@ -51,30 +54,30 @@ module "rds" {
   name_prefix             = local.name_prefix
   private_subnet_ids      = module.network.private_subnet_ids
   rds_security_group_id   = module.network.rds_security_group_id
-  instance_class          = var.db_instance_class     # dev: db.t3.micro
+  instance_class          = var.db_instance_class # dev: db.t3.micro
   db_password             = var.db_password
   multi_az                = false
   backup_retention_period = var.backup_retention_period # dev: short, e.g. 3 days
-  deletion_protection     = var.deletion_protection      # dev: false
+  deletion_protection     = var.deletion_protection     # dev: false
   tags                    = local.tags
 }
 
 module "ecs" {
   source = "../../modules/ecs"
 
-  name_prefix            = local.name_prefix
-  aws_region             = var.aws_region
-  vpc_id                 = module.network.vpc_id
-  public_subnet_ids      = module.network.public_subnet_ids
-  private_subnet_ids     = module.network.private_subnet_ids
-  alb_security_group_id  = module.network.alb_security_group_id
-  ecs_security_group_id  = module.network.ecs_security_group_id
-  container_image        = var.container_image
-  container_port         = var.container_port
-  task_cpu               = var.task_cpu     # dev: 256
-  task_memory            = var.task_memory  # dev: 512
-  desired_count          = var.desired_count
-  db_endpoint            = module.rds.db_endpoint
-  db_name                = module.rds.db_name
-  tags                   = local.tags
+  name_prefix           = local.name_prefix
+  aws_region            = var.aws_region
+  vpc_id                = module.network.vpc_id
+  public_subnet_ids     = module.network.public_subnet_ids
+  private_subnet_ids    = module.network.private_subnet_ids
+  alb_security_group_id = module.network.alb_security_group_id
+  ecs_security_group_id = module.network.ecs_security_group_id
+  container_image       = var.container_image
+  container_port        = var.container_port
+  task_cpu              = var.task_cpu    # dev: 256
+  task_memory           = var.task_memory # dev: 512
+  desired_count         = var.desired_count
+  db_endpoint           = module.rds.db_endpoint
+  db_name               = module.rds.db_name
+  tags                  = local.tags
 }
