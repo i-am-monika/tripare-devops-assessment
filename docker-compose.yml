@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: hotelapp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DB: hoteldb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # postgres runs /docker-entrypoint-initdb.d/*.sql in lexical order on first
+      # container start only (i.e. when the pgdata volume is empty). Files must
+      # be mounted directly here, not as subdirectories - postgres does not
+      # descend into subdirectories under docker-entrypoint-initdb.d.
+      - ./db/migrations/001_create_tables.sql:/docker-entrypoint-initdb.d/001_create_tables.sql:ro
+      - ./db/migrations/002_indexes.sql:/docker-entrypoint-initdb.d/002_indexes.sql:ro
+      - ./db/seed/seed_data.sql:/docker-entrypoint-initdb.d/003_seed_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d hoteldb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
